@@ -9,28 +9,48 @@
 
     <!-- LESSON LIST -->
     <div v-if="!showCart">
-      <button @click="fetchLessons" class="load-btn">Load Lessons</button>
+  <div class="controls">
+    <input
+      v-model="searchQuery"
+      type="text"
+      placeholder="Search lessons..."
+    />
 
-      <div v-if="lessons.length === 0">
-        <p>No lessons available.</p>
-      </div>
+    <select v-model="sortBy">
+      <option disabled value="">Sort by...</option>
+      <option value="subject">Subject</option>
+      <option value="location">Location</option>
+      <option value="price">Price</option>
+      <option value="spaces">Spaces</option>
+    </select>
 
-      <div v-else class="lesson-list">
-        <div v-for="lesson in lessons" :key="lesson._id" class="lesson-card">
-          <h3>{{ lesson.subject }} {{ lesson.icon }}</h3>
-          <p>Location: {{ lesson.location }}</p>
-          <p>Price: £{{ lesson.price }}</p>
-          <p>Spaces: {{ lesson.spaces }}</p>
+    <select v-model="sortOrder">
+      <option value="asc">Ascending</option>
+      <option value="desc">Descending</option>
+    </select>
+  </div>
 
-          <button
-            @click="addToCart(lesson)"
-            :disabled="lesson.spaces === 0"
-          >
-            {{ lesson.spaces > 0 ? "Add to Cart" : "Sold Out" }}
-          </button>
-        </div>
-      </div>
+  <div v-if="filteredLessons.length === 0">
+    <p>No lessons match your search.</p>
+  </div>
+
+  <div v-else class="lesson-list">
+    <div v-for="lesson in filteredLessons" :key="lesson._id" class="lesson-card">
+      <h3>{{ lesson.subject }} </h3>
+      <h1>{{ lesson.icon }}</h1>
+      <p>Location: {{ lesson.location }}</p>
+      <p>Price: £{{ lesson.price }}</p>
+      <p>Spaces: {{ lesson.spaces }}</p>
+      <button
+        @click="addToCart(lesson)"
+        :disabled="lesson.spaces === 0"
+      >
+        {{ lesson.spaces > 0 ? "Add to Cart" : "Sold Out" }}
+      </button>
     </div>
+  </div>
+</div>
+
 
     <!-- CART VIEW -->
     <div v-else>
@@ -82,7 +102,10 @@ export default {
       cart: [],
       showCart: false,
       order: { name: "", phone: "" },
-      confirmationMsg: ""
+      confirmationMsg: "",
+      searchQuery: "",
+      sortBy: "",
+      sortOrder: "asc"
     };
   },
   computed: {
@@ -90,6 +113,37 @@ export default {
       const nameValid = /^[a-zA-Z ]+$/.test(this.order.name);
       const phoneValid = /^[0-9]+$/.test(this.order.phone);
       return nameValid && phoneValid;
+    },
+    filteredLessons() {
+      let filtered = this.lessons;
+
+      // 🔍 Search filter
+      if (this.searchQuery) {
+        const q = this.searchQuery.toLowerCase();
+        filtered = filtered.filter(
+          lesson =>
+            lesson.subject.toLowerCase().includes(q) ||
+            lesson.location.toLowerCase().includes(q)
+        );
+      }
+
+      // ↕️ Sorting
+      if (this.sortBy) {
+        filtered = filtered.sort((a, b) => {
+          let fieldA = a[this.sortBy];
+          let fieldB = b[this.sortBy];
+
+          // Case-insensitive sorting for text
+          if (typeof fieldA === "string") fieldA = fieldA.toLowerCase();
+          if (typeof fieldB === "string") fieldB = fieldB.toLowerCase();
+
+          if (fieldA < fieldB) return this.sortOrder === "asc" ? -1 : 1;
+          if (fieldA > fieldB) return this.sortOrder === "asc" ? 1 : -1;
+          return 0;
+        });
+      }
+
+      return filtered;
     }
   },
   methods: {
@@ -227,6 +281,17 @@ button:disabled {
   color: green;
   font-weight: bold;
   margin-top: 1rem;
+}
+.controls {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.controls input,
+.controls select {
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
 }
 
 </style>
