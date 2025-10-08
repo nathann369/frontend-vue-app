@@ -1,33 +1,37 @@
 <template>
   <div class="app">
-    <h1>Lesson Booking App</h1>
-
-    <div class="nav">
-      <button @click="showCart = false">Lessons</button>
-      <button @click="showCart = true">Cart ({{ cart.length }})</button>
+    <h1>Online Lesson Booking App</h1>
+    <!-- NAVIGATION -->
+   <div class="nav">
+      <button v-if="showCart" @click="showCart = false">
+        ← Back to Lessons
+      </button>
+      <button v-else @click="showCart = true">
+        🛒 Cart ({{ cart.length }})
+      </button>
     </div>
 
     <!-- LESSON LIST -->
     <div v-if="!showCart">
-  <div class="controls">
-    <input
-      v-model="searchQuery"
-      type="text"
-      placeholder="Search lessons..."
-    />
+      <div class="controls">
+      <input
+        v-model="searchQuery"
+        type="text"
+        placeholder="Search lessons..."
+      />
 
-    <select v-model="sortBy">
-      <option disabled value="">Sort by...</option>
-      <option value="subject">Subject</option>
-      <option value="location">Location</option>
-      <option value="price">Price</option>
-      <option value="spaces">Spaces</option>
-    </select>
+      <select v-model="sortBy">
+        <option disabled value="">Sort by...</option>
+        <option value="subject">Subject</option>
+        <option value="location">Location</option>
+        <option value="price">Price</option>
+        <option value="spaces">Spaces</option>
+      </select>
 
-    <select v-model="sortOrder">
-      <option value="asc">Ascending</option>
-      <option value="desc">Descending</option>
-    </select>
+      <select v-model="sortOrder">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
   </div>
 
   <div v-if="filteredLessons.length === 0">
@@ -71,6 +75,9 @@
 
       <div class="checkout">
       <h3>Checkout</h3>
+       <div class="cart-total">
+      <h3>Total: £{{ totalPrice }}</h3>
+    </div>
       <form @submit.prevent="checkout">
         <label>
           Name:
@@ -113,6 +120,9 @@ export default {
       const nameValid = /^[a-zA-Z ]+$/.test(this.order.name);
       const phoneValid = /^[0-9]+$/.test(this.order.phone);
       return nameValid && phoneValid;
+    },
+    totalPrice() {
+      return this.cart.reduce((sum, lesson) => sum + lesson.price, 0);
     },
     filteredLessons() {
       let filtered = this.lessons;

@@ -1,0 +1,11 @@
+remaing functionality 
+
+1. DIsplay ✅
+2. Sort ✅
+3. Add to cart ✅
+4. Shopping cart {
+    a. button should be disabled initially until after item is added to cart
+    b. the shopping cart button should change to lessons when in cart page and will be used to navigate back to lessons page
+}
+5. Checkout ✅
+6. 
